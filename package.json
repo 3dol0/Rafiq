@@ -1,0 +1,19 @@
+{
+  "name": "rafeeq-cloudflare",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "build": "node scripts/stage-assets.mjs",
+    "dev": "wrangler dev --local",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-sans-arabic": "5.2.8",
+    "pdfjs-dist": "5.4.624"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
+}

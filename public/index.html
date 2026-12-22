@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f6f5ef" />
+    <title>رفيق | مساحة المذاكرة</title>
+    <script src="/theme.js"></script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/theme.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="icon-book" viewBox="0 0 24 24">
+        <path d="M12 7v14M3 4h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5v14h-5a4 4 0 0 0-4 3 4 4 0 0 0-4-3H3z" />
+      </symbol>
+      <symbol id="icon-upload" viewBox="0 0 24 24">
+        <path d="M12 16V4m-4 4 4-4 4 4M4 16v4h16v-4" />
+      </symbol>
+      <symbol id="icon-file" viewBox="0 0 24 24">
+        <path d="M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9Zm0 0v6h6M8 13h8m-8 4h5" />
+      </symbol>
+      <symbol id="icon-left" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6" /></symbol>
+      <symbol id="icon-right" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6" /></symbol>
+      <symbol id="icon-mic" viewBox="0 0 24 24">
+        <rect x="9" y="2.5" width="6" height="13" rx="3" />
+        <path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-3 0h6" />
+      </symbol>
+      <symbol id="icon-mic-off" viewBox="0 0 24 24">
+        <path
+          d="m3 3 18 18M9 9v3a3 3 0 0 0 5 2m1-4V6a3 3 0 0 0-5-2M5 11a7 7 0 0 0 12 5m2-3v-2m-7 7v4m-3 0h6"
+        />
+      </symbol>
+      <symbol id="icon-call-end" viewBox="0 0 24 24">
+        <path d="M3 14a14 14 0 0 1 18 0l-1.5 4-4-1v-3a10 10 0 0 0-7 0v3l-4 1Z" />
+      </symbol>
+      <symbol id="icon-headphones" viewBox="0 0 24 24">
+        <path d="M4 13V11a8 8 0 0 1 16 0v2" />
+        <rect x="4" y="12" width="4" height="7" rx="2" />
+        <rect x="16" y="12" width="4" height="7" rx="2" />
+      </symbol>
+      <symbol id="icon-notes" viewBox="0 0 24 24">
+        <path
+          d="M8 7h8M8 11h8m-8 4h5M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"
+        />
+      </symbol>
+      <symbol id="icon-chat" viewBox="0 0 24 24">
+        <path d="M20 11a8 8 0 0 1-8 8H5l1.5-3A8 8 0 1 1 20 11zM9 11h6" />
+      </symbol>
+      <symbol id="icon-download" viewBox="0 0 24 24">
+        <path d="M12 4v12m-4-4 4 4 4-4M4 17v3h16v-3" />
+      </symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10" /></symbol>
+      <symbol id="icon-expand" viewBox="0 0 24 24">
+        <path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" />
+      </symbol>
+      <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" /></symbol>
+      <symbol id="icon-send" viewBox="0 0 24 24"><path d="m12 19 0-14m-5 5 5-5 5 5" /></symbol>
+      <symbol id="icon-moon" viewBox="0 0 24 24">
+        <path d="M20.9 13.4A9 9 0 1 1 10.6 3.1a7 7 0 0 0 10.3 10.3Z" />
+      </symbol>
+      <symbol id="icon-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19" />
+      </symbol>
+      <symbol id="icon-key" viewBox="0 0 24 24">
+        <circle cx="8" cy="15" r="4" />
+        <path d="m11 12 8-8m-3 3 3 3m-6 0 2 2" />
+      </symbol>
+    </svg>
+
+    <header class="topbar">
+      <div class="top-inner">
+        <div class="brand">
+          <span class="brand-icon"
+            ><svg><use href="#icon-book" /></svg></span
+          ><span>رفيق<span class="brand-period">.</span></span>
+        </div>
+        <div class="top-actions">
+          <button id="upload" class="button upload">
+            <svg><use href="#icon-upload" /></svg> ارفع محاضرة <bdi>PDF</bdi>
+          </button>
+          <button
+            id="theme-toggle"
+            class="button upload theme-toggle"
+            type="button"
+            aria-label="الوضع الليلي"
+            aria-pressed="false"
+            title="فعّل الوضع الليلي"
+          >
+            <svg aria-hidden="true"><use href="#icon-moon" /></svg>
+          </button>
+        </div>
+        <input id="file-input" hidden type="file" accept="application/pdf,.pdf" />
+      </div>
+    </header>
+
+    <main class="workspace">
+      <div class="workspace-head">
+        <div>
+          <div class="crumb">
+            <svg><use href="#icon-book" /></svg> محاضرتي
+          </div>
+          <h1>مساحة المذاكرة</h1>
+        </div>
+        <div class="workspace-actions">
+          <button class="text-button" id="load-sample" hidden>افتح المحاضرة التجريبية</button>
+          <button class="button upload" id="open-key" type="button" aria-haspopup="dialog">
+            <svg><use href="#icon-key" /></svg><span>مفتاح Gemini</span>
+          </button>
+        </div>
+      </div>
+      <div id="notice" class="notice" role="status" hidden></div>
+      <div class="study-grid">
+        <section class="reader panel" aria-label="شرائح المحاضرة">
+          <header class="panel-head reader-head">
+            <div class="lecture">
+              <span class="file-icon"
+                ><svg><use href="#icon-file" /></svg
+              ></span>
+              <div>
+                <div class="lecture-name" id="lecture-name" dir="auto">How Memory Works</div>
+                <div id="lecture-label" class="lecture-label">محاضرة تجريبية</div>
+              </div>
+            </div>
+            <button
+              class="icon-button"
+              id="expand"
+              type="button"
+              aria-label="كبّر السلايد"
+              title="كبّر السلايد"
+            >
+              <svg><use href="#icon-expand" /></svg>
+            </button>
+          </header>
+          <div class="document-view" id="document-view" aria-busy="true">
+            <canvas id="slide" role="img" aria-label="السلايد الحالي" hidden></canvas>
+            <p id="slide-status" role="status">بنفتح المحاضرة…</p>
+          </div>
+          <div class="pagination">
+            <button class="page-button" id="prev" type="button" disabled>
+              <svg><use href="#icon-right" /></svg> السابق
+            </button>
+            <div class="page-position">
+              <span id="page-count" dir="ltr">—</span
+              ><span class="page-progress" aria-hidden="true"
+                ><progress id="progress" value="0" max="1"></progress
+              ></span>
+            </div>
+            <button class="page-button" id="next" type="button" disabled>
+              التالي <svg><use href="#icon-left" /></svg>
+            </button>
+          </div>
+        </section>
+
+        <aside class="notebook panel" aria-label="النوتس والمحادثة">
+          <div class="panel-head notes-head" role="tablist" aria-label="دفتر المذاكرة">
+            <button
+              id="notes-tab"
+              class="tab"
+              role="tab"
+              aria-controls="notes-panel"
+              aria-selected="true"
+            >
+              <svg><use href="#icon-notes" /></svg> النوتس
+            </button>
+            <button
+              id="chat-tab"
+              class="tab"
+              role="tab"
+              aria-controls="chat-panel"
+              aria-selected="false"
+              tabindex="-1"
+            >
+              <svg><use href="#icon-chat" /></svg> المحادثة
+            </button>
+          </div>
+          <section class="notes-content" id="notes-panel" role="tabpanel" aria-labelledby="notes-tab">
+            <div class="notes-title">
+              <div>
+                <div class="note-kicker" id="notes-page">سلايد ١</div>
+                <h2>ملاحظات السلايد</h2>
+              </div>
+              <button
+                class="icon-button export"
+                id="export"
+                aria-label="نزّل نوتس المحاضرة"
+                title="نزّل نوتس المحاضرة"
+                disabled
+              >
+                <svg><use href="#icon-download" /></svg>
+              </button>
+            </div>
+            <div class="paper">
+              <textarea
+                dir="auto"
+                id="notes"
+                aria-label="ملاحظات السلايد"
+                placeholder="اكتب ملحوظة هنا، أو قول لرفيق «اكتب دي في النوتس»."
+                maxlength="12000"
+                spellcheck="false"
+                disabled
+              ></textarea>
+            </div>
+            <div class="saved" id="save-state" role="status">
+              <svg><use href="#icon-check" /></svg><span>بتتحفظ على الجهاز</span>
+            </div>
+          </section>
+          <section
+            class="chat-content"
+            id="chat-panel"
+            role="tabpanel"
+            aria-labelledby="chat-tab"
+            hidden
+          >
+            <div class="transcript" id="transcript" role="log" aria-label="نص المحادثة">
+              <p class="chat-empty" id="chat-empty">هتلاقي كلام الجلسة هنا بعد ما تبدأ.</p>
+            </div>
+            <form class="message-form" id="message-form">
+              <label class="sr-only" for="message">اكتب رسالة</label>
+              <input type="text" id="message" maxlength="1000" placeholder="اكتب سؤالك هنا…" disabled />
+              <button class="icon-button send" aria-label="ابعت الرسالة" id="send-message" disabled>
+                <svg><use href="#icon-send" /></svg>
+              </button>
+            </form>
+          </section>
+        </aside>
+      </div>
+
+      <section class="call-bar" aria-label="التحكم في المكالمة">
+        <div class="call-info">
+          <div class="call-icon">
+            <svg><use href="#icon-headphones" /></svg>
+          </div>
+          <div>
+            <h2>المكالمة مع رفيق</h2>
+            <div class="call-status" role="status">
+              <i id="status-dot"></i><span id="call-status">جاهز للمذاكرة</span>
+            </div>
+          </div>
+        </div>
+        <div class="call-actions">
+          <button class="button secondary" id="mute" aria-pressed="false" hidden>
+            <svg><use href="#icon-mic-off" /></svg><span>اكتم المايك</span>
+          </button>
+          <button class="button secondary" id="continue" hidden>
+            كمّل للسلايد التالي <svg><use href="#icon-left" /></svg>
+          </button>
+          <button class="button end" id="end-call" hidden>
+            <svg><use href="#icon-call-end" /></svg><span>إنهاء</span>
+          </button>
+          <button class="button primary" id="start-call" disabled>
+            <svg><use href="#icon-mic" /></svg><span>ابدأ المكالمة</span>
+          </button>
+        </div>
+      </section>
+      <div id="mode-hint" class="mode-hint">الشرح بالإنجليزي والعربي · سلايد بسلايد</div>
+      <audio id="remote-audio" autoplay playsinline></audio>
+    </main>
+    <dialog class="key-dialog" id="key-dialog" aria-labelledby="key-title">
+      <form id="key-form" method="dialog">
+        <header class="key-heading">
+          <h2 id="key-title">مفتاح Gemini بتاعك</h2>
+          <button class="icon-button" id="key-close" type="button" aria-label="اقفل إعداد المفتاح">
+            <svg><use href="#icon-close" /></svg>
+          </button>
+        </header>
+        <p id="key-help">
+          افتح
+          <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener noreferrer"
+            >Google AI Studio</a
+          >، واعمل مفتاح في مشروع <bdi>Free Tier</bdi> من غير تفعيل الفوترة.
+        </p>
+        <label for="key-value">الصق المفتاح هنا</label>
+        <input
+          id="key-value"
+          type="password"
+          dir="ltr"
+          maxlength="256"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+          aria-describedby="key-help key-storage key-error"
+        />
+        <p id="key-error" class="key-error" role="alert" hidden></p>
+        <p id="key-storage" class="key-storage">
+          رفيق يحتفظ بالمفتاح في التبويب ده لحد ما تقفله أو تعيد تحميل الصفحة.
+        </p>
+        <div class="key-actions">
+          <button class="button primary" type="submit">استخدم المفتاح</button>
+          <button class="text-button" id="key-remove" type="button" hidden>امسح المفتاح</button>
+          <button class="text-button" id="key-demo" type="button" hidden>جرّب المحاضرة التجريبية</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog class="zoom-dialog" id="zoom-dialog" aria-label="السلايد مكبّر">
+      <button
+        class="icon-button zoom-close"
+        id="zoom-close"
+        type="button"
+        aria-label="اقفل السلايد المكبّر"
+      >
+        <svg><use href="#icon-close" /></svg>
+      </button>
+      <canvas id="zoomed-slide" role="img" aria-label="السلايد الحالي مكبّر"></canvas>
+    </dialog>
+  </body>
+</html>
