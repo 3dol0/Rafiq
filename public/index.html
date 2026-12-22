@@ -125,15 +125,18 @@
                 <div id="lecture-label" class="lecture-label">محاضرة تجريبية</div>
               </div>
             </div>
-            <button
-              class="icon-button"
-              id="expand"
-              type="button"
-              aria-label="كبّر السلايد"
-              title="كبّر السلايد"
-            >
-              <svg><use href="#icon-expand" /></svg>
-            </button>
+            <div class="reader-actions">
+              <button class="button upload" id="solve-page" type="button" hidden>حلّ مسألة</button>
+              <button
+                class="icon-button"
+                id="expand"
+                type="button"
+                aria-label="كبّر السلايد"
+                title="كبّر السلايد"
+              >
+                <svg><use href="#icon-expand" /></svg>
+              </button>
+            </div>
           </header>
           <div class="document-view" id="document-view" aria-busy="true">
             <canvas id="slide" role="img" aria-label="السلايد الحالي" hidden></canvas>
@@ -239,6 +242,7 @@
             <div class="call-status" role="status">
               <i id="status-dot"></i><span id="call-status">جاهز للمذاكرة</span>
             </div>
+            <p id="call-error" class="call-error" role="alert" hidden></p>
           </div>
         </div>
         <div class="call-actions">
@@ -278,7 +282,6 @@
           id="key-value"
           type="password"
           dir="ltr"
-          maxlength="256"
           autocomplete="off"
           autocapitalize="none"
           spellcheck="false"

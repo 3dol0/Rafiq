@@ -1,3 +1,5 @@
+import { normalizeGeminiKey } from './public/gemini-key.js';
+
 const geminiUrl = 'https://generativelanguage.googleapis.com/v1beta/interactions';
 const maxBodySize = 128 * 1024;
 const session = {
@@ -12,6 +14,8 @@ const session = {
     'If the learner asks for the next or previous slide, acknowledge briefly and wait for the app to send the new slide.',
     'Call add_note before introducing a slide to save one short takeaway. When asked to write a note, call add_note and wait for its result before confirming.',
     'Use the page number for the slide being discussed. Write the note in Egyptian Arabic with original English terms.',
+    'When the learner asks to solve a problem, restate the given information and what to find. Explain why the method or equation applies, then present numbered steps with substitutions or reasoning, the final answer, and a check of relevant units or signs. Keep the technical terms and symbols as written on the slide. Pause if the learner asks to solve it together.',
+    'For a worked solution, use add_note to save the givens, method, numbered steps and answer on the current slide. If several problems are visible and none is selected, ask which one. If essential data is missing or unclear, ask for it rather than guessing.',
     'If the app announces the end of the lecture, offer a review or a quick question.',
   ].join(' '),
   tools: [
@@ -76,7 +80,11 @@ async function geminiError(response) {
       'Google طالبة توثيق مشروعك المجاني. افتح Projects في AI Studio واختار Verify project.',
     );
   }
-  if (response.status === 401 || reasons.includes('API_KEY_INVALID')) {
+  if (
+    response.status === 401 ||
+    reasons.includes('API_KEY_INVALID') ||
+    /api key (?:not valid|is invalid|expired|was reported as leaked)/i.test(error?.message || '')
+  ) {
     return reply(401, 'مفتاح Gemini مش مقبول. افتح إعدادات المفتاح وانسخ المفتاح تاني من AI Studio.');
   }
   if (response.status === 403) {
@@ -105,8 +113,8 @@ async function startCall(request, url) {
     if (error instanceof RangeError) return reply(413, 'طلب المكالمة حجمه كبير.');
     return reply(400, 'طلب المكالمة مش صالح.');
   }
-  const apiKey = typeof input?.apiKey === 'string' ? input.apiKey.trim() : '';
-  if (!/^[\w-]{16,256}$/.test(apiKey)) {
+  const apiKey = normalizeGeminiKey(input?.apiKey);
+  if (!apiKey) {
     return reply(400, 'ضيف مفتاح Gemini بتاعك من مشروع Free Tier.');
   }
   const offer = input?.offer;

@@ -1,8 +1,9 @@
-import { getDocument, GlobalWorkerOptions } from '/pdf.mjs';
 import { GeminiCall } from '/gemini.js';
+import { normalizeGeminiKey } from '/gemini-key.js';
 import { sample, sampleNotes, speakSample } from '/sample.js';
 
-GlobalWorkerOptions.workerSrc = '/pdf.worker.mjs';
+const pdfRuntime = '/vendor/pdfjs-5.4.624/';
+const sampleDocument = { numPages: sample.length };
 const $ = (id) => document.getElementById(id);
 const canvas = $('slide');
 const editor = $('notes');
@@ -74,6 +75,8 @@ function sync() {
   $('next').disabled = !canPage || page >= lecture?.pdf.numPages;
   $('expand').disabled = loading || !lecture;
   $('upload').disabled = loading;
+  $('solve-page').hidden = mode !== 'live';
+  $('solve-page').disabled = !waiting || loading;
   $('open-key').disabled = Boolean(mode);
   $('open-key').querySelector('span').textContent = visitorKey ? 'غيّر مفتاح Gemini' : 'مفتاح Gemini';
   $('key-remove').hidden = !visitorKey;
@@ -130,7 +133,7 @@ function appendNote(text, slide = page) {
   if (typeof text !== 'string' || !text.trim() || !lecture) return false;
   if (!Number.isInteger(slide) || slide < 1 || slide > lecture.pdf.numPages) return false;
   const previous = lecture.notes[slide] || '';
-  const addition = text.trim().slice(0, 1200);
+  const addition = text.trim().slice(0, 2400);
   if (previous.split('\n\n').includes(addition)) return true;
   const next = [previous, addition].filter(Boolean).join('\n\n');
   if (next.length > editor.maxLength) return false;
@@ -147,6 +150,7 @@ async function latestFile(value) {
     request.onupgradeneeded = () => request.result.createObjectStore('app');
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
+    request.onblocked = () => reject(new Error('Browser storage is busy.'));
   });
   try {
     return await new Promise((resolve, reject) => {
@@ -162,6 +166,12 @@ async function latestFile(value) {
 }
 
 async function render(pdf, number) {
+  if (pdf === sampleDocument) {
+    const picture = new Image();
+    picture.src = '/sample-slides/v1/' + number + '.webp';
+    await picture.decode();
+    return { picture, text: sample[number - 1].english };
+  }
   const pdfPage = await pdf.getPage(number);
   const natural = pdfPage.getViewport({ scale: 1 });
   const viewport = pdfPage.getViewport({ scale: 1570 / Math.max(natural.width, natural.height) });
@@ -219,25 +229,30 @@ async function load(file) {
   if (lecture) notice('بنفتح المحاضرة…');
   let task;
   try {
-    const data = file ? await file.arrayBuffer() : null;
-    const digest = data ? await crypto.subtle.digest('SHA-256', data) : null;
-    const id = digest
-      ? Array.from(new Uint8Array(digest), (value) => value.toString(16).padStart(2, '0')).join('')
-      : 'sample';
-    const source = data ? { data } : { url: '/memory.pdf' };
-    task = getDocument({
-      ...source,
-      cMapUrl: '/pdf-assets/cmaps/',
-      cMapPacked: true,
-      standardFontDataUrl: '/pdf-assets/standard_fonts/',
-      wasmUrl: '/pdf-assets/wasm/',
-      iccUrl: '/pdf-assets/iccs/',
-      isEvalSupported: false,
-    });
-    task.onPassword = () => {
-      void task.destroy();
-    };
-    const pdf = await task.promise;
+    let pdf = sampleDocument;
+    let id = 'sample';
+    if (file) {
+      const [data, { getDocument, GlobalWorkerOptions }] = await Promise.all([
+        file.arrayBuffer(),
+        import(pdfRuntime + 'pdf.min.mjs'),
+      ]);
+      const digest = await crypto.subtle.digest('SHA-256', data);
+      id = Array.from(new Uint8Array(digest), (value) => value.toString(16).padStart(2, '0')).join('');
+      GlobalWorkerOptions.workerSrc = pdfRuntime + 'pdf.worker.min.mjs';
+      task = getDocument({
+        data,
+        cMapUrl: pdfRuntime + 'cmaps/',
+        cMapPacked: true,
+        standardFontDataUrl: pdfRuntime + 'standard_fonts/',
+        wasmUrl: pdfRuntime + 'wasm/',
+        iccUrl: pdfRuntime + 'iccs/',
+        isEvalSupported: false,
+      });
+      task.onPassword = () => {
+        void task.destroy();
+      };
+      pdf = await task.promise;
+    }
     let remembered = 1;
     try {
       remembered = Number(localStorage.getItem('rafeeq.page.' + id)) || 1;
@@ -262,11 +277,13 @@ async function load(file) {
     draft = null;
     notice('');
     showPage(remembered, result);
-    if (previous) void previous.pdf.destroy();
+    if (previous) void previous.pdf.destroy?.();
     return true;
   } catch {
     if (task && !task.destroyed) void task.destroy();
-    const message = 'ما قدرتش أفتح الملف. اتأكد إنه PDF سليم ومن غير كلمة سر.';
+    const message = file
+      ? 'ما قدرتش أفتح الملف. اتأكد إنه PDF سليم ومن غير كلمة سر.'
+      : 'المحاضرة التجريبية ما فتحتش. جرّب تحدّث الصفحة أو ارفع محاضرتك.';
     if (!lecture) $('slide-status').textContent = message;
     else notice(message);
     return false;
@@ -413,6 +430,7 @@ function stopCall() {
 async function startCall() {
   if (!lecture || loading || mode) return;
   notice('');
+  showCallError('');
   if (!visitorKey) return openKeyDialog();
   mode = 'live';
   setPhase('connecting');
@@ -426,7 +444,7 @@ async function startCall() {
     userTurn: (text) => handleTurn(text, true),
     lost: () => {
       stopCall();
-      notice('المكالمة اتقطعت. تقدر تبدأ تاني من السلايد الحالي.');
+      showCallError('المكالمة اتقطعت. تقدر تبدأ تاني من السلايد الحالي.');
     },
   });
   client = connection;
@@ -437,8 +455,14 @@ async function startCall() {
   } catch (error) {
     if (client !== connection) return;
     stopCall();
-    notice(error.message || 'تعذّر تشغيل المكالمة. جرّب تاني.');
+    showCallError(error.message || 'تعذّر تشغيل المكالمة. جرّب تاني.');
   }
+}
+
+function showCallError(text) {
+  const message = $('call-error');
+  message.textContent = text;
+  message.hidden = !text;
 }
 
 const keyDialog = $('key-dialog');
@@ -458,10 +482,10 @@ keyDialog.addEventListener('close', () => {
 });
 $('key-form').onsubmit = (event) => {
   event.preventDefault();
-  const key = keyField.value.trim();
-  if (!/^[\w-]{16,256}$/.test(key)) {
+  const key = normalizeGeminiKey(keyField.value);
+  if (!key) {
     keyField.setAttribute('aria-invalid', 'true');
-    $('key-error').textContent = 'الصق مفتاح Gemini كامل من Google AI Studio.';
+    $('key-error').textContent = 'انسخ قيمة المفتاح من زر Copy في Google AI Studio والصقها هنا.';
     $('key-error').hidden = false;
     keyField.focus();
     return;
@@ -470,6 +494,7 @@ $('key-form').onsubmit = (event) => {
   keyField.value = '';
   keyDialog.close();
   notice('');
+  showCallError('');
   sync();
 };
 $('key-remove').onclick = () => {
@@ -519,9 +544,21 @@ $('load-sample').onclick = async () => {
 $('prev').onclick = () => void goTo(page - 1, Boolean(mode));
 $('next').onclick = $('continue').onclick = () => void goTo(page + 1, Boolean(mode));
 $('start-call').onclick = () => void startCall();
+$('solve-page').onclick = () => {
+  if (mode !== 'live' || phase !== 'waiting' || loading) return;
+  addBubble('user', 'حل المسألة اللي في السلايد خطوة بخطوة.');
+  try {
+    client.text(
+      'عايز أحل المسألة اللي في السلايد الحالي. اشرح المعطيات والمطلوب وطريقة الحل بالمصري، وامشي خطوة بخطوة واحفظ الطريقة في النوتس. لو فيه أكتر من مسألة اسألني أقصد أنهي واحدة، ولو مفيش مسألة اطلب مني نصها.',
+    );
+  } catch (error) {
+    showCallError(error.message);
+  }
+};
 $('end-call').onclick = () => {
   stopCall();
   notice('');
+  showCallError('');
 };
 $('mute').onclick = () => {
   muted = !muted;
@@ -572,5 +609,12 @@ window.addEventListener('pagehide', () => {
   stopCall();
 });
 window.addEventListener('pageshow', sync);
-const savedFile = await latestFile().catch(() => null);
+let restoreTimer;
+const savedFile = await Promise.race([
+  latestFile().catch(() => null),
+  new Promise((resolve) => {
+    restoreTimer = setTimeout(() => resolve(null), 1500);
+  }),
+]);
+clearTimeout(restoreTimer);
 if (!(await load(savedFile)) && savedFile) await load(null);
