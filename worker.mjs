@@ -72,7 +72,8 @@ async function readRequest(request) {
 }
 
 async function geminiError(response) {
-  const { error } = (await response.json().catch(() => null)) || {};
+  const body = await response.json().catch(() => null);
+  const error = (Array.isArray(body) ? body[0] : body)?.error;
   const reasons = Array.isArray(error?.details) ? error.details.map((detail) => detail?.reason) : [];
   if (reasons.includes('FREE_TIER_VERIFICATION_REQUIRED')) {
     return reply(
@@ -129,7 +130,8 @@ async function startCall(request, url) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
       body: JSON.stringify(body),
-      redirect: 'error',
+      // Do not forward the visitor's key when Google returns a redirect.
+      redirect: 'manual',
       signal,
     });
   try {
